@@ -4,4 +4,5 @@
 
 ## Pages
 
+- [Multi-WAN gateway monitor target can report false packet loss](gateway-monitor-false-loss-flapping.md) — A healthy WAN line can be marked down and flap if its monitor IP drops or rate-limits ICMP; how to prove it and fix it.
 - [OPNsense regenerates /etc/hosts on boot and service reload](opnsense-regenerates-etc-hosts.md) — Why entries a custom script adds to /etc/hosts on OPNsense vanish after a reboot or 'Reload all services', and how to re-apply them with a syshook start script.
