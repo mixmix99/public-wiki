@@ -4,4 +4,4 @@
 
 ## Pages
 
-- [OpenWrt multi-AP fleet policy](openwrt-ap-fleet-policy.md) — Generic policy pattern for a fleet of dumb OpenWrt access points: 802.11r/k/v roaming, a fixed 5GHz / auto 2.4GHz channel plan, disabling IPv6 on dumb APs, and consistent SSID naming.
+- [OpenWrt multi-AP fleet policy](openwrt-ap-fleet-policy.md) — Generic policy pattern for a fleet of dumb OpenWrt access points: 802.11r/k/v roaming, a fixed 5GHz / auto 2.4GHz channel plan, disabling IPv6 on dumb APs, consistent SSID naming, locked root access and central syslog.

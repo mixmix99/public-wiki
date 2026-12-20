@@ -1,7 +1,7 @@
 ---
 type: concept
 title: OpenWrt multi-AP fleet policy
-description: 'Generic policy pattern for a fleet of dumb OpenWrt access points: 802.11r/k/v roaming, a fixed 5GHz / auto 2.4GHz channel plan, disabling IPv6 on dumb APs, and consistent SSID naming.'
+description: 'Generic policy pattern for a fleet of dumb OpenWrt access points: 802.11r/k/v roaming, a fixed 5GHz / auto 2.4GHz channel plan, disabling IPv6 on dumb APs, consistent SSID naming, locked root access and central syslog.'
 tags:
 - openwrt
 - wifi
@@ -12,15 +12,17 @@ tags:
 status: draft
 resource:
 created: 2026-09-27T19:48:50Z
-updated: 2026-09-28T17:07:17Z
+updated: 2026-12-20T19:25:31Z
 generated:
-  by: claude/sonnet-5
-  at: 2026-09-28T17:07:17Z
+  by: claude/opus-5.5
+  at: 2026-12-20T19:25:31Z
 verified: []
 stale_after: 2028-09-26T19:48:50Z
 sources:
 - id: ap-fleet-overview
   resource: private:/sources/network/access-points/2026-09-27-ap-fleet-overview.md
+- id: 2026-12-20-openwrt-remote-syslog-victorialogs
+  resource: private:/sources/administration/services/2026-12-20-openwrt-remote-syslog-victorialogs.md
 relations: []
 superseded_by:
 ---
@@ -36,7 +38,7 @@ one written-down policy — applied identically to every AP regardless of hardwa
 
 Every AP in the fleet runs in **dumb AP mode**: no routing, no DHCP server, just a bridge from
 Wi-Fi to the wired LAN, with a central router/firewall handling DHCP and routing. On top of that,
-four settings are enforced identically everywhere:
+five settings are enforced identically everywhere:
 
 ### 1. Seamless roaming (802.11r/k/v + a steering daemon)
 
@@ -44,7 +46,7 @@ Configure Fast BSS Transition (802.11r), Neighbor Reports (802.11k) and BSS Tran
 (802.11v) on the SSID(s) where roaming matters most (typically the highest-traffic/shortest-range
 band). See [OpenWrt seamless Wi-Fi roaming with 802.11r/k/v and usteer](../wifi/openwrt-seamless-roaming.md)
 for the full standards explanation, `usteer` internals, verification commands and a rollback
-procedure — summarized here as one of the fleet's four policy pillars:
+procedure — summarized here as one of the fleet's five policy pillars:
 
 | UCI option | Value | Meaning |
 |---|---|---|
@@ -159,6 +161,29 @@ If a guest network needs real L2 isolation, model it as its own VLAN with its ow
 this can have a real throughput cost on constrained/single-core hardware — see
 [Pitfalls](#pitfalls).
 
+### 5. Root access locked, logs shipped off the AP
+
+- **No blank root password.** A freshly flashed or factory-reset OpenWrt device has an empty root
+  password, and dropbear accepts it (`Auth succeeded with blank password for 'root'`) even when you
+  also hold a key — so a working key login proves nothing. If the guest SSID is bridged into the
+  same LAN, every guest can get root via SSH or LuCI. Either set a password, or lock it and go
+  key-only:
+
+  ```sh
+  passwd -l root                                   # LuCI login impossible until a password is set
+  uci set dropbear.@dropbear[0].PasswordAuth='off'
+  uci set dropbear.@dropbear[0].RootPasswordAuth='off'
+  uci commit dropbear; /etc/init.d/dropbear restart
+  ```
+
+  Do it with a safety net on a remote AP: back up `/etc/shadow` and `/etc/config/dropbear` to
+  `/tmp`, start a `setsid` background job that restores them after a few minutes unless a flag file
+  exists, then confirm a **new** key-only login (`-o PreferredAuthentications=publickey`) and create
+  the flag file.
+- **Central syslog.** `logread` is a RAM buffer, lost on every reboot — after an outage the cause is
+  gone. Ship logs to a central receiver with `system.@system[0].log_ip`/`log_port`/`log_proto`; see
+  [OpenWrt remote syslog with VictoriaLogs](../../../guides/administration/services/openwrt-remote-syslog-victorialogs.md).
+
 ## When to use it / trade-offs
 
 - Worth doing as soon as a "fleet" exists — even three or four APs benefit from a fixed channel
@@ -192,7 +217,9 @@ this can have a real throughput cost on constrained/single-core hardware — see
 ## Related
 
 - [OpenWrt seamless Wi-Fi roaming with 802.11r/k/v and usteer](../wifi/openwrt-seamless-roaming.md) — deep dive on this policy's roaming pillar.
+- [OpenWrt remote syslog with VictoriaLogs](../../../guides/administration/services/openwrt-remote-syslog-victorialogs.md) — how-to for the logging part of pillar 5.
 
 ## Sources
 
 - [Legacy wiki.js: AP fleet directory, inventory and Wi-Fi policy](../../../../../sources/network/access-points/2026-09-27-ap-fleet-overview.md) — private source (real fleet this pattern was distilled from)
+- [Root lock and remote syslog session notes (private)](../../../../../sources/administration/services/2026-12-20-openwrt-remote-syslog-victorialogs.md)
