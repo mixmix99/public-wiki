@@ -4,6 +4,6 @@
 
 ## Folders
 
-- [access-points](access-points/index.md) — 8 pages
+- [access-points](access-points/index.md) — 9 pages
 - [dns](dns/index.md) — 1 page
 - [vpn](vpn/index.md) — 2 pages

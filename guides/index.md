@@ -9,4 +9,4 @@
 - [development](development/index.md) — 3 pages
 - [hardware](hardware/index.md) — 5 pages
 - [home-automation](home-automation/index.md) — 3 pages
-- [network](network/index.md) — 11 pages
+- [network](network/index.md) — 12 pages
